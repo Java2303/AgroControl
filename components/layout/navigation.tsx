@@ -3,6 +3,7 @@
 import { useApp } from '@/lib/app-context'
 import { ROL_LABEL, type ViewType } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { Logo } from '@/components/logo'
 
 interface NavItem {
   id: ViewType
@@ -33,9 +34,7 @@ export function Navigation() {
       <aside className="surface-dark hidden md:flex flex-col w-64 bg-[var(--primary)] text-[var(--on-primary)] h-screen fixed left-0 top-0 z-40">
         <div className="p-6 bg-[var(--primary-container)]/20">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--tertiary)] to-[var(--tertiary-fixed-dim)] flex items-center justify-center shadow-elevated">
-              <span className="material-symbols-outlined text-[var(--on-tertiary-fixed)] text-xl">eco</span>
-            </div>
+            <Logo fondo="oscuro" className="w-9 h-11 flex-none" />
             <div>
               <h1 className="font-bold text-lg tracking-tight">AGRO CONTROL</h1>
               <p className="text-[var(--tertiary)]/70 text-xs font-medium">Gestión Inteligente</p>

@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldLabel, FieldGroup, FieldError } from '@/components/ui/field'
 import { API_URL } from '@/lib/api-config'
 import { AuthBrandPanel } from '@/components/auth/auth-brand-panel'
+import { Logo } from '@/components/logo'
 
 export function LoginForm() {
   const { login, navigate } = useApp()
@@ -69,9 +70,7 @@ export function LoginForm() {
 
       <Card className="w-full max-w-md glass-dark border-0 shadow-elevated relative z-10">
         <CardHeader className="text-center pt-10 pb-6">
-          <div className="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--tertiary)] to-[var(--tertiary-fixed-dim)] flex items-center justify-center shadow-elevated mb-6">
-            <span className="material-symbols-outlined text-[var(--on-tertiary-fixed)] text-4xl">eco</span>
-          </div>
+          <Logo fondo="oscuro" className="mx-auto w-20 h-24 mb-5" />
           <CardTitle className="text-display-md text-[var(--on-primary)]">AGRO CONTROL</CardTitle>
           <CardDescription className="text-[var(--tertiary)]/80 text-base mt-2 font-medium">
             Acceso al Sistema de Monitoreo CIAT

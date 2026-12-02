@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { Field, FieldLabel, FieldGroup } from '@/components/ui/field'
+import { Logo } from '@/components/logo'
 
 export function SettingsView() {
   const { state, logout, dispatch } = useApp()
@@ -159,8 +160,8 @@ export function SettingsView() {
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-5 mb-5">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[var(--tertiary)] to-[var(--tertiary-fixed-dim)] flex items-center justify-center shadow-elevated">
-              <span className="material-symbols-outlined text-[var(--on-tertiary-fixed)] text-3xl">eco</span>
+            <div className="w-16 h-16 rounded-2xl bg-[#002147] flex items-center justify-center shadow-elevated">
+              <Logo fondo="oscuro" className="w-10 h-12" />
             </div>
             <div>
               <h3 className="font-bold text-xl text-on-surface">AGRO CONTROL</h3>

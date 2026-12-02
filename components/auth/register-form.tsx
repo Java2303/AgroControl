@@ -9,6 +9,7 @@ import { Field, FieldLabel, FieldGroup, FieldError } from '@/components/ui/field
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { API_URL } from '@/lib/api-config'
 import { AuthBrandPanel } from '@/components/auth/auth-brand-panel'
+import { Logo } from '@/components/logo'
 
 const API_BASE_URL = API_URL
 
@@ -129,9 +130,7 @@ export function RegisterForm() {
 
       <Card className="w-full max-w-md glass-dark border-0 shadow-elevated relative z-10 my-8 overflow-hidden">
         <CardHeader className="text-center pt-8 pb-4">
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-[var(--tertiary)] to-[var(--tertiary-fixed-dim)] flex items-center justify-center shadow-elevated mb-4">
-            <span className="material-symbols-outlined text-[var(--on-tertiary-fixed)] text-3xl">eco</span>
-          </div>
+          <Logo fondo="oscuro" className="mx-auto w-14 h-[68px] mb-4" />
           <CardTitle className="text-headline text-[var(--on-primary)]">Registro Institucional</CardTitle>
           <CardDescription className="text-[var(--tertiary)]/80 mt-1 font-medium italic">
             CIAT - Gestión de Suelos Bolivianos

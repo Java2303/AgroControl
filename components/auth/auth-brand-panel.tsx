@@ -1,3 +1,5 @@
+import { Logo } from '@/components/logo'
+
 const FUNCIONES = [
   { icon: 'sensors', titulo: 'Monitoreo IoT Continuo', texto: 'Humedad, temperatura, pH y NPK de cada lote.' },
   { icon: 'satellite_alt', titulo: 'Parcelas Georreferenciadas', texto: 'Trazado sobre mapa satelital con validación de 50 ha.' },
@@ -40,7 +42,11 @@ export function AuthBrandPanel() {
         </g>
       </svg>
 
-      <div className="relative">
+      <div className="relative flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <Logo fondo="oscuro" className="w-10 h-12" />
+          <span className="font-extrabold text-xl tracking-wide text-white">AGRO <span className="text-[#8dc63f]">CONTROL</span></span>
+        </div>
         <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide">
           <span className="w-1.5 h-1.5 rounded-full bg-[#8dc63f]" />
           CIAT · Santa Cruz, Bolivia
