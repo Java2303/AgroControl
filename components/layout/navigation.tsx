@@ -61,7 +61,7 @@ export function Navigation() {
                 key={item.id}
                 onClick={() => navigate(item.id)}
                 className={cn(
-                  'w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-smooth font-medium',
+                  'w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-smooth font-medium outline-none focus-visible:ring-2 focus-visible:ring-[#8dc63f]/60',
                   state.currentView === item.id
                     ? 'bg-[var(--tertiary)] text-[var(--on-tertiary-fixed)] shadow-ambient'
                     : 'text-[var(--on-primary)]/70 hover:bg-[var(--tertiary)]/10 hover:text-[var(--on-primary)]'
@@ -101,7 +101,7 @@ export function Navigation() {
                 aria-label={nombre}
                 aria-current={activo ? 'page' : undefined}
                 className={cn(
-                  'h-12 min-w-0 flex items-center justify-center gap-1.5 rounded-[22px] overflow-hidden',
+                  'h-12 min-w-0 flex items-center justify-center gap-1.5 rounded-[22px] overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-[#8dc63f]/60',
                   'transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.92]',
                   activo
                     ? 'grow-[2.4] px-3 bg-[#8dc63f] text-[#002147] shadow-[0_6px_14px_rgba(0,10,26,0.6)]'
