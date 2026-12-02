@@ -51,7 +51,7 @@ export function AppShell() {
         className={`md:hidden fixed top-0 inset-x-0 z-50 h-[env(safe-area-inset-top)] transition-colors duration-300 ${desplazado ? 'bg-surface-low/70 backdrop-blur-md' : 'bg-surface-low'}`}
       />
       
-      <main className="md:ml-64 min-h-screen pt-[env(safe-area-inset-top)] md:pt-0 pb-20 md:pb-0">
+      <main className="md:ml-64 min-h-screen pt-[env(safe-area-inset-top)] md:pt-0 pb-[calc(96px+env(safe-area-inset-bottom))] md:pb-0">
         <div className="p-4 md:p-8 lg:p-12 max-w-7xl mx-auto">
           {state.currentView === 'dashboard' && <DashboardView />}
           {state.currentView === 'map' && <MapView />}

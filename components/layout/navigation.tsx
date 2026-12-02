@@ -16,9 +16,9 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { id: 'dashboard', label: 'Tablero', icon: 'dashboard', shortLabel: 'Inicio' },
+  { id: 'dashboard', label: 'Tablero', icon: 'home', shortLabel: 'Inicio' },
   { id: 'map', label: 'Mapa', icon: 'map' },
-  { id: 'parcels', label: 'Parcelas', icon: 'grid_view' },
+  { id: 'parcels', label: 'Parcelas', icon: 'landscape' },
   { id: 'sensors', label: 'Sensores', icon: 'sensors' },
   { id: 'history', label: 'Historial', icon: 'history' },
   { id: 'users', label: 'Usuarios', icon: 'manage_accounts', soloAdmin: true },
@@ -85,23 +85,41 @@ export function Navigation() {
         </div>
       </aside>
 
-      <nav className="surface-dark md:hidden fixed bottom-0 left-0 right-0 glass-dark z-40 safe-area-pb">
-        <div className="flex py-1.5 px-1">
-          {items.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => navigate(item.id)}
-              className={cn(
-                'flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-2 rounded-xl transition-smooth',
-                state.currentView === item.id
-                  ? 'text-[var(--tertiary)]'
-                  : 'text-[var(--on-primary)]/50'
-              )}
-            >
-              <span className="material-symbols-outlined text-xl">{item.icon}</span>
-              <span className="text-[11px] font-medium truncate max-w-full">{item.shortLabel ?? item.label}</span>
-            </button>
-          ))}
+      {/* Barra flotante sólida: la pestaña activa se expande, se pinta de verde y muestra su nombre */}
+      <nav
+        aria-label="Navegación principal"
+        className="md:hidden fixed left-3 right-3 bottom-[calc(10px+env(safe-area-inset-bottom))] z-40 rounded-[28px] bg-[#002147] p-1.5 shadow-[0_12px_32px_rgba(0,16,38,0.45),0_2px_6px_rgba(0,16,38,0.3)] ring-1 ring-white/[0.06]"
+      >
+        <div className="flex items-center gap-1">
+          {items.map((item) => {
+            const activo = state.currentView === item.id
+            const nombre = item.shortLabel ?? item.label
+            return (
+              <button
+                key={item.id}
+                onClick={() => navigate(item.id)}
+                aria-label={nombre}
+                aria-current={activo ? 'page' : undefined}
+                className={cn(
+                  'h-12 min-w-0 flex items-center justify-center gap-1.5 rounded-[22px] overflow-hidden',
+                  'transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.92]',
+                  activo
+                    ? 'grow-[2.4] px-3 bg-[#8dc63f] text-[#002147] shadow-[0_6px_14px_rgba(0,10,26,0.6)]'
+                    : 'grow px-1 text-white/55 hover:text-white/80'
+                )}
+              >
+                <span className={cn('icono-redondo flex-none', activo && 'activo')} aria-hidden="true">{item.icon}</span>
+                <span
+                  className={cn(
+                    'text-[13px] font-semibold tracking-tight whitespace-nowrap transition-all duration-500',
+                    activo ? 'opacity-100 max-w-[90px]' : 'opacity-0 max-w-0'
+                  )}
+                >
+                  {nombre}
+                </span>
+              </button>
+            )
+          })}
         </div>
       </nav>
     </>
