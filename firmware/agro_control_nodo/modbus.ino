@@ -21,6 +21,12 @@ void mostrarTrama(const char* texto, const uint8_t* trama, int largo) {
   Serial.println();
 }
 
+// HIGH: el MAX485 transmite (DE activo, receptor apagado). LOW: escucha (DE apagado, RE activo en bajo).
+void modoMax485(int nivel) {
+  digitalWrite(PIN_DE, nivel);
+  digitalWrite(PIN_RE, nivel);
+}
+
 bool leerSensor(Lectura& lectura) {
   // Pedido: dirección, función, registro inicial (0x0000), cantidad (7) y CRC
   uint8_t pedido[8] = { DIRECCION_SENSOR, LEER_REGISTROS, 0x00, 0x00, 0x00, CANTIDAD_REGISTROS, 0, 0 };
@@ -29,10 +35,10 @@ bool leerSensor(Lectura& lectura) {
   pedido[7] = crc >> 8;
 
   while (Serial2.available()) Serial2.read();          // descarta restos de una trama anterior
-  digitalWrite(PIN_DE_RE, HIGH);                        // MAX485 en modo transmitir
+  modoMax485(HIGH);                                     // MAX485 en modo transmitir
   Serial2.write(pedido, 8);
   Serial2.flush();
-  digitalWrite(PIN_DE_RE, LOW);                         // vuelve a escuchar
+  modoMax485(LOW);                                      // vuelve a escuchar
   mostrarTrama("Pedido   >", pedido, 8);
 
   // Respuesta: dirección, función, cantidad de bytes, 14 bytes de datos y CRC = 19 bytes

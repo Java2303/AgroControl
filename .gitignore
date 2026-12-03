@@ -32,6 +32,8 @@ node_modules/
 
 # Credenciales del nodo ESP32
 firmware/**/secretos.h
+# binarios compilados: llevan adentro la clave del Wi-Fi y del dispositivo
+firmware/**/build/
 
 # Comprimidos del firmware para pasarlo a otra PC: pueden llevar secretos.h
 *.rar

@@ -27,10 +27,12 @@ const unsigned long INTERVALO_MS = 20000;
 const bool MODO_EMULADOR = true;
 
 // ---------- pines
-// Sensor real con módulo MAX485:  RO -> 16, DI -> 17, DE y RE juntos -> 4, VCC -> 3V3
+// Sensor real con módulo MAX485:  RO -> 16, DI -> 17, DE -> 4, RE -> 5, VCC -> 3V3
+// DE y RE van en pines separados (un cable cada uno, sin empalmes) y siempre se mueven juntos.
 const int RX_SENSOR = 16;
 const int TX_SENSOR = 17;
-const int PIN_DE_RE = 4;
+const int PIN_DE = 4;
+const int PIN_RE = 5;
 
 // ---------- Modbus
 const uint8_t DIRECCION_SENSOR = 0x01;    // dirección de fábrica del sensor
@@ -45,8 +47,9 @@ void setup() {
   Serial.begin(115200);
   delay(500);
 
-  pinMode(PIN_DE_RE, OUTPUT);
-  digitalWrite(PIN_DE_RE, LOW);                         // el MAX485 empieza escuchando
+  pinMode(PIN_DE, OUTPUT);
+  pinMode(PIN_RE, OUTPUT);
+  modoMax485(LOW);                                      // el MAX485 empieza escuchando
   Serial2.begin(9600, SERIAL_8N1, RX_SENSOR, TX_SENSOR);  // misma velocidad que el sensor
 
   if (MODO_EMULADOR) iniciarEmulador();
