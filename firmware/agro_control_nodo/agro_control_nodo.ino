@@ -24,7 +24,7 @@ const unsigned long INTERVALO_MS = 20000;
 
 // true mientras el sensor 7 en 1 no está conectado. Las lecturas se envían marcadas como emuladas
 // y la plataforma nunca las presenta como mediciones.
-const bool MODO_EMULADOR = true;
+const bool MODO_EMULADOR = false;
 
 // ---------- pines
 // Sensor real con módulo MAX485:  RO -> 16, DI -> 17, DE -> 4, RE -> 5, VCC -> 3V3
@@ -37,7 +37,11 @@ const int PIN_RE = 5;
 // ---------- Modbus
 const uint8_t DIRECCION_SENSOR = 0x01;    // dirección de fábrica del sensor
 const uint8_t LEER_REGISTROS = 0x03;      // función Modbus "leer registros"
-const int CANTIDAD_REGISTROS = 7;         // humedad, temperatura, CE, pH, N, P, K
+// Mapa de registros del sensor Sunicon, obtenido con el escaneo (firmware/escaneo_registros).
+// Los datos no están seguidos, así que se leen en tres bloques.
+const uint16_t REG_PH = 0x0006;           // pH x 100
+const uint16_t REG_HUMEDAD = 0x0012;      // 0x12 humedad x 10, 0x13 temperatura x 10, 0x14 (sin uso), 0x15 CE
+const uint16_t REG_NPK = 0x001E;          // 0x1E nitrógeno, 0x1F fósforo, 0x20 potasio (mg/kg)
 
 struct Lectura {
   float humedad, temperatura, conductividad, ph, nitrogeno, fosforo, potasio;

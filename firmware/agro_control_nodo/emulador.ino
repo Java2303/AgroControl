@@ -1,7 +1,7 @@
 // EMULADOR DEL SENSOR (solo para pruebas, mientras el sensor 7 en 1 no está conectado)
 //
 // Corre en el segundo núcleo del ESP32 y se comporta como el sensor: recibe el pedido Modbus por
-// el puerto Serial1, comprueba su CRC y responde con 7 registros. Así se prueba todo el camino
+// el puerto Serial1, comprueba su CRC y responde con los registros pedidos, con el mismo mapa que el sensor real. Así se prueba todo el camino
 // (pedido, CRC, escalas, envío a la API) con el mismo código que leerá el sensor real.
 // Los valores no son mediciones: parten de un punto típico y cambian un poco en cada pedido.
 // Al conectar el sensor se pone MODO_EMULADOR = false y esta pestaña deja de usarse.
@@ -17,12 +17,19 @@
 const int TX_EMULADOR = 27;
 const int RX_EMULADOR = 26;
 
-// Valor inicial de cada registro, tal como lo enviaría el sensor (humedad, temperatura y pH x 10)
-//                          hum  temp  CE   pH  N   P   K
-int registrosEmulados[7] = { 523, 248, 430, 64, 96, 58, 141 };
-const int minimos[7]     = { 380, 200, 250, 55, 60, 35, 90 };
-const int maximos[7]     = { 700, 310, 700, 72, 150, 85, 210 };
-const int pasos[7]       = { 15, 4, 20, 1, 4, 2, 5 };
+// Mismo mapa de registros que el sensor real; el valor inicial es un punto típico y cambia un poco en cada pedido.
+struct RegistroEmulado { uint16_t direccion; int valor, minimo, maximo, paso; };
+RegistroEmulado registrosEmulados[] = {
+  { 0x0006, 640, 550, 720, 5 },     // pH x 100
+  { 0x0012, 523, 380, 700, 15 },    // humedad x 10
+  { 0x0013, 248, 200, 310, 4 },     // temperatura x 10
+  { 0x0014, 0, 0, 0, 0 },           // sin uso
+  { 0x0015, 430, 250, 700, 20 },    // conductividad
+  { 0x001E, 96, 60, 150, 4 },       // nitrógeno
+  { 0x001F, 58, 35, 85, 2 },        // fósforo
+  { 0x0020, 141, 90, 210, 5 },      // potasio
+};
+const int TOTAL_EMULADOS = sizeof(registrosEmulados) / sizeof(registrosEmulados[0]);
 
 void iniciarEmulador() {
   Serial1.begin(9600, SERIAL_8N1, RX_EMULADOR, TX_EMULADOR);
@@ -38,26 +45,35 @@ void iniciarEmulador() {
   xTaskCreatePinnedToCore(tareaEmulador, "emulador", 4096, nullptr, 1, nullptr, 0);
 }
 
-void cambiarValores() {
-  for (int i = 0; i < 7; i++) {
-    int nuevo = registrosEmulados[i] + random(-pasos[i], pasos[i] + 1);
-    registrosEmulados[i] = constrain(nuevo, minimos[i], maximos[i]);
-  }
+// Posición del registro en la tabla, o -1 si el sensor no lo tiene
+int buscarRegistro(uint16_t direccion) {
+  for (int i = 0; i < TOTAL_EMULADOS; i++) if (registrosEmulados[i].direccion == direccion) return i;
+  return -1;
 }
 
 void responderPedido(const uint8_t* pedido) {
   int desde = (pedido[2] << 8) | pedido[3];
   int cantidad = (pedido[4] << 8) | pedido[5];
-  if (desde + cantidad > 7) return;
+  uint8_t respuesta[5 + 2 * 8];
+  bool existe = cantidad >= 1 && cantidad <= 8;
+  for (int i = 0; existe && i < cantidad; i++) existe = buscarRegistro(desde + i) >= 0;
 
-  cambiarValores();
-  uint8_t respuesta[19];
   respuesta[0] = DIRECCION_SENSOR;
+  if (!existe) {                                     // igual que el sensor: error 2, "dirección no válida"
+    respuesta[1] = LEER_REGISTROS | 0x80;
+    respuesta[2] = 0x02;
+    uint16_t crc = calcularCrc(respuesta, 3);
+    respuesta[3] = crc & 0xFF; respuesta[4] = crc >> 8;
+    Serial1.write(respuesta, 5);
+    return;
+  }
   respuesta[1] = LEER_REGISTROS;
   respuesta[2] = 2 * cantidad;
   for (int i = 0; i < cantidad; i++) {
-    respuesta[3 + 2 * i] = registrosEmulados[desde + i] >> 8;
-    respuesta[4 + 2 * i] = registrosEmulados[desde + i] & 0xFF;
+    RegistroEmulado* r = &registrosEmulados[buscarRegistro(desde + i)];
+    r->valor = constrain(r->valor + random(-r->paso, r->paso + 1), r->minimo, r->maximo);
+    respuesta[3 + 2 * i] = r->valor >> 8;
+    respuesta[4 + 2 * i] = r->valor & 0xFF;
   }
   uint16_t crc = calcularCrc(respuesta, 3 + 2 * cantidad);
   respuesta[3 + 2 * cantidad] = crc & 0xFF;
