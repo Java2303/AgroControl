@@ -26,8 +26,9 @@ const simulateSensors = async () => {
             const ec = Math.floor(Math.random() * 500 + 300); // 300 - 800 uS/cm
 
             await db.query(
-                `INSERT INTO lecturas_suelo (lote_id, nitrogeno, fosforo, potasio, ph, humedad_suelo, temperatura_suelo, conductividad_electrica)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+                // Datos de demostración para los lotes sin nodo: quedan marcados para no pasar por mediciones
+                `INSERT INTO lecturas_suelo (lote_id, nitrogeno, fosforo, potasio, ph, humedad_suelo, temperatura_suelo, conductividad_electrica, emulada)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, true)`,
                 [loteId, nitrogeno, fosforo, potasio, ph, humedad, temperatura, ec]
             );
           } catch (errParcela) {
