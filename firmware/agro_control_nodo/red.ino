@@ -1,4 +1,4 @@
-// Conexión WiFi y envío de la lectura a la API (POST /api/telemetria).
+// aqui se conecta al wifi y manda la lectura a la API
 
 void conectarWifi() {
   if (WiFi.status() == WL_CONNECTED) return;
@@ -13,7 +13,7 @@ void conectarWifi() {
   else Serial.println(" sin conexión, se reintenta en el próximo ciclo.");
 }
 
-// Fecha y hora UTC en formato ISO. Si todavía no hay hora de internet, la API usa la del servidor.
+// arma la fecha y hora, si todavia no tiene hora de internet la API pone la del servidor
 String fechaActual() {
   struct tm hora;
   if (!getLocalTime(&hora, 100)) return "";
@@ -29,14 +29,14 @@ void enviarLectura(const Lectura& l) {
   char json[320];
   snprintf(json, sizeof(json),
            "{\"mac\":\"%s\",%s\"humedad\":%.1f,\"temperatura\":%.1f,\"conductividad\":%.0f,"
-           "\"ph\":%.1f,\"nitrogeno\":%.0f,\"fosforo\":%.0f,\"potasio\":%.0f,\"emulado\":%s}",
+           "\"ph\":%.2f,\"nitrogeno\":%.0f,\"fosforo\":%.0f,\"potasio\":%.0f,\"emulado\":%s}",
            WiFi.macAddress().c_str(), campoFecha.c_str(),
            l.humedad, l.temperatura, l.conductividad, l.ph, l.nitrogeno, l.fosforo, l.potasio,
            MODO_EMULADOR ? "true" : "false");
   Serial.printf("Envío    > %s\n", json);
 
   WiFiClientSecure conexion;
-  conexion.setInsecure();   // HTTPS cifrado sin validar el certificado; en campo se carga el certificado raíz
+  conexion.setInsecure();   // cifra pero no verifica el servidor, en campo se pone el certificado raiz
 
   HTTPClient http;
   http.setTimeout(60000);   // el servidor gratuito tarda hasta un minuto en despertar

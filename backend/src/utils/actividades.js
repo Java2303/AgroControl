@@ -1,19 +1,11 @@
-/**
- * Reglas de la bitácora de labores agrícolas.
- * Los tipos coinciden con la restricción actividad_tipo_valido de la base de datos
- * y con lib/actividades.ts del frontend.
- */
+// reglas de la bitacora de labores, los tipos son los mismos que acepta la base
 const TIPOS_ACTIVIDAD = ['siembra', 'fertilizacion', 'encalado', 'riego', 'fitosanitario', 'muestreo', 'cosecha', 'otra'];
 const UNIDADES = ['kg/ha', 'L/ha', 't/ha', 'qq/ha', 'mm', 'kg', 'L', 't', 'qq', 'unidades'];
 
 const FECHA_MINIMA = '2000-01-01';
 const esFechaISO = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
 
-/**
- * Valida los datos de una labor. Devuelve { errores, datos } con los datos ya normalizados.
- * @param {object} entrada  cuerpo de la solicitud
- * @param {string} hoyISO   fecha actual (YYYY-MM-DD) en la zona del usuario; se inyecta para poder probarla
- */
+// revisa que la labor este bien antes de guardarla
 function validarActividad(entrada, hoyISO) {
     const errores = [];
     const e = entrada || {};
@@ -64,15 +56,15 @@ function validarActividad(entrada, hoyISO) {
     };
 }
 
-/** Fecha de hoy en Bolivia (UTC-4), para que una labor registrada de noche no cuente como futura. */
+// fecha de hoy en Bolivia, asi una labor de noche no sale como futura
 function hoyEnBolivia(ahora = new Date()) {
     return new Date(ahora.getTime() - 4 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
-/** Eventos que el sistema registra solo (no se crean ni se anulan desde la API de labores). */
+// eventos que pone el sistema solo, no se crean ni se anulan a mano
 const EVENTOS_SISTEMA = ['registro_parcela', 'edicion_parcela', 'baja_parcela'];
 
-/** Motivos de baja de una parcela (restricción parcela_motivo_baja_valido de la base de datos). */
+// motivos para dar de baja una parcela
 const MOTIVOS_BAJA = {
     terreno_cerrado: 'Terreno cerrado',
     fin_campania: 'Fin del ensayo o campaña',
@@ -81,7 +73,7 @@ const MOTIVOS_BAJA = {
     otro: 'Otro motivo',
 };
 
-/** Valida la solicitud de baja: motivo del catálogo y observación (obligatoria si el motivo es «otro»). */
+// revisa la baja: motivo valido y si es «otro» tiene que explicar
 function validarBaja(entrada) {
     const e = entrada || {};
     const errores = [];
@@ -97,10 +89,7 @@ const CAMPOS_EDITABLES = {
     cultivo: 'Cultivo',
 };
 
-/**
- * Compara los datos de una parcela antes y después de una edición.
- * Devuelve la lista de cambios [{ campo, etiqueta, antes, despues }] (vacía si no cambió nada).
- */
+// compara la parcela antes y despues de editar y dice que cambio
 function cambiosParcela(antes, despues) {
     return Object.keys(CAMPOS_EDITABLES)
         .filter((campo) => (antes[campo] ?? null) !== (despues[campo] ?? null))

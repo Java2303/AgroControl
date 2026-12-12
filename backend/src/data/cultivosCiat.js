@@ -1,5 +1,4 @@
-// Catálogo de cultivos del CIAT para Santa Cruz (tabla tipos_cultivo).
-// Los IDs coinciden con lib/crops.ts del frontend.
+// cultivos del CIAT para Santa Cruz, los mismos IDs que el frontend
 const ciatCrops = [
   { id: 1, nombre: 'Soya (Soja)', descripcion: 'Principal cultivo oleaginoso de Santa Cruz (Campaña de Verano e Invierno).' },
   { id: 2, nombre: 'Maíz', descripcion: 'Cereal fundamental para la rotación de cultivos y forraje.' },

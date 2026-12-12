@@ -1,11 +1,7 @@
 const db = require('../config/db');
 const { MOTIVOS_BAJA } = require('../utils/actividades');
 
-/**
- * GET /api/historial/parcelas?estado=todas|activas|baja
- * Historial de parcelas, incluidas las dadas de baja. El administrador del CIAT ve las de toda la
- * institución (Cuadro 3.36); los demás usuarios, solo las propias.
- */
+// historial de parcelas, tambien las dadas de baja. el admin ve todas, los demas solo las suyas
 const historialParcelas = async (req, res) => {
     try {
         const estado = ['activas', 'baja'].includes(req.query.estado) ? req.query.estado : 'todas';

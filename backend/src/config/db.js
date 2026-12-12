@@ -2,9 +2,8 @@ const { Pool } = require('pg');
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 
-// En la nube (Neon) se usa DATABASE_URL. Se fuerza sslmode=verify-full para verificar
-// siempre el certificado del servidor (pg v9 dejará de hacerlo con sslmode=require).
-// En local se usan las variables DB_* del archivo .env.
+// en la nube (Neon) usa DATABASE_URL y siempre verifica el certificado del servidor
+// en local usa las variables DB_ del .env
 const databaseUrl = process.env.DATABASE_URL?.replace(/sslmode=(prefer|require|verify-ca)/, 'sslmode=verify-full');
 
 const pool = databaseUrl
@@ -21,7 +20,7 @@ if (!process.env.DATABASE_URL && !process.env.DB_PASSWORD) {
     console.error('ALERTA: no se definió DATABASE_URL ni DB_PASSWORD en el .env');
 }
 
-// Un cliente inactivo que pierde la conexión (p. ej. Neon suspendido) no debe tumbar el proceso
+// si se corta la conexion (Neon dormido) que no se caiga el servidor
 pool.on('error', (err) => {
     console.error('Error en una conexión inactiva de PostgreSQL:', err.message);
 });

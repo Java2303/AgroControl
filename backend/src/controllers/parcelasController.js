@@ -2,9 +2,7 @@ const db = require('../config/db');
 const { validarLimiteHectareas } = require('../utils/validators');
 const { hoyEnBolivia, cambiosParcela, validarBaja, MOTIVOS_BAJA } = require('../utils/actividades');
 
-/**
- * POST /api/parcelas — registra una parcela dibujada en el mapa satelital.
- */
+// registra una parcela dibujada en el mapa
 const crearParcela = async (req, res) => {
     try {
         const usuario_id = req.usuario && req.usuario.id;
@@ -50,14 +48,14 @@ const crearParcela = async (req, res) => {
             geometriaStr
         ];
 
-        // La parcela y su evento de registro en la bitácora se guardan juntos (transacción)
+        // la parcela y su registro en la bitacora se guardan juntos, o todo o nada
         const client = await db.pool.connect();
         let parcelaCreada;
         try {
             await client.query('BEGIN');
             const result = await client.query(queryText, values);
             parcelaCreada = result.rows[0];
-            // Un lote por cada 15 ha o fracción, hasta cuatro, de igual superficie (RN-02, RN-03)
+            // un lote cada 15 ha o fraccion, maximo cuatro, todos del mismo tamaño
             const lotes = await client.query('SELECT public.crear_lotes_de_parcela($1) AS cantidad', [parcelaCreada.parcela_id]);
             parcelaCreada.lotes = lotes.rows[0].cantidad;
             const cultivo = await client.query('SELECT nombre FROM tipos_cultivo WHERE tipo_cultivo_id = $1', [parcelaCreada.tipo_cultivo_id]);
@@ -99,7 +97,7 @@ const crearParcela = async (req, res) => {
 const obtenerParcelas = async (req, res) => {
     try {
         const usuario_id = req.usuario.id;
-        // El administrador del CIAT supervisa todas las parcelas (Cuadro 3.36); los demás roles ven solo las suyas
+        // el admin ve todas las parcelas, los demas solo las suyas
         const esAdmin = req.usuario.rol === 'admin_ciat';
 
         const queryText = `
@@ -172,7 +170,7 @@ const actualizarParcela = async (req, res) => {
         else if (cropType === 'citricos') tipo_cultivo_id = 13;
         else if (cropType === 'hortalizas') tipo_cultivo_id = 14;
 
-        // Se lee el estado anterior, se actualiza y se registran los cambios en la bitácora en una sola transacción
+        // lee como estaba, actualiza y anota los cambios en la bitacora, todo junto
         const client = await db.pool.connect();
         try {
             await client.query('BEGIN');
@@ -220,11 +218,7 @@ const actualizarParcela = async (req, res) => {
     }
 };
 
-/**
- * PATCH /api/parcelas/:id/baja — da de baja una parcela (baja lógica).
- * La parcela deja de aparecer en el mapa, el tablero y el monitoreo, pero se conservan su bitácora,
- * lotes y lecturas para el historial; en la bitácora queda el evento «Parcela dada de baja».
- */
+// da de baja la parcela sin borrarla: ya no sale en el mapa ni en el tablero pero guarda su historial
 const darDeBajaParcela = async (req, res) => {
     const parcela_id = req.params.id;
     const usuario_id = req.usuario.id;

@@ -2,12 +2,12 @@ const db = require('../config/db');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
-// Roles que un usuario puede elegir al registrarse. admin_ciat se asigna solo desde la base de datos.
+// roles que se pueden elegir al registrarse, el admin solo se pone desde la base
 const ROLES_REGISTRO = ['agronomo', 'productor'];
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-// Mayúscula, minúscula, número y cualquier símbolo; máximo 72 porque bcrypt ignora el resto
+// mayuscula, minuscula, numero y simbolo, maximo 72 porque bcrypt no lee mas
 const REGEX_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,72}$/;
-// Resumen bcrypt de relleno: iguala el tiempo de respuesta cuando el correo no existe
+// hash de relleno para que tarde lo mismo aunque el correo no exista
 const HASH_RELLENO = '$2b$10$CwTycUXWue0Thq9StjUM0uJ8.8z5aR1Qe6eYk1xWJxQ0rC5XyZ9yq';
 
 const esTexto = (valor, max) => typeof valor === 'string' && valor.trim().length > 0 && valor.length <= max;
@@ -86,8 +86,7 @@ const authController = {
             );
             const usuario = result.rows[0];
 
-            // Se compara siempre, aunque el correo no exista, para no revelar
-            // por tiempo de respuesta ni por mensaje si está registrado (PT-S5).
+            // compara siempre aunque el correo no exista, asi no se sabe si esta registrado
             const validPassword = await bcrypt.compare(password, usuario ? usuario.contrasena_hash : HASH_RELLENO);
             
             if (!usuario || !validPassword) {
@@ -119,10 +118,7 @@ const authController = {
     }
 };
 
-/**
- * PATCH /api/auth/perfil — cualquier rol cambia su propio nombre. El correo, el CI y el rol no se
- * editan aquí: identifican la cuenta y el rol solo lo asigna el CIAT.
- */
+// cada usuario cambia su propio nombre, el correo, CI y rol no se tocan aca
 authController.actualizarPerfil = async (req, res) => {
     const nombre = typeof req.body?.nombre === 'string' ? req.body.nombre.trim().replace(/\s+/g, ' ') : '';
     if (nombre.length < 3 || nombre.length > 150) {

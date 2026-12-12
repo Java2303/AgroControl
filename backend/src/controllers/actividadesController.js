@@ -1,11 +1,8 @@
 const db = require('../config/db');
 const { validarActividad, hoyEnBolivia, EVENTOS_SISTEMA } = require('../utils/actividades');
 
-/**
- * Acceso a la bitácora de una parcela (RN-07 y Cuadro 3.36):
- * - verla: el dueño de la parcela o el administrador del CIAT (incluidas las dadas de baja);
- * - escribir en ella: solo el dueño y solo mientras la parcela esté activa.
- */
+// ver la bitacora: el dueño o el admin
+// escribir en ella: solo el dueño y si la parcela sigue activa
 async function accesoParcela(parcelaId, usuario) {
     const r = await db.query('SELECT usuario_id, activa FROM parcelas WHERE parcela_id = $1', [parcelaId]);
     if (r.rowCount === 0) return { ver: false, escribir: false };
@@ -33,7 +30,7 @@ const COLUMNAS = `
     u.nombre_completo AS "registradoPor",
     ua.nombre_completo AS "anuladaPor"`;
 
-/** GET /api/parcelas/:id/actividades — bitácora de la parcela, de la más reciente a la más antigua. */
+// trae la bitacora de la parcela, lo mas nuevo primero
 const listarActividades = async (req, res) => {
     try {
         const parcelaId = req.params.id;
@@ -61,7 +58,7 @@ const listarActividades = async (req, res) => {
     }
 };
 
-/** POST /api/parcelas/:id/actividades — registra una labor. */
+// registra una labor
 const crearActividad = async (req, res) => {
     try {
         const parcelaId = req.params.id;
@@ -88,10 +85,7 @@ const crearActividad = async (req, res) => {
     }
 };
 
-/**
- * PATCH /api/actividades/:id/anular — anula una labor con un motivo.
- * No se elimina: queda en la bitácora marcada como anulada (trazabilidad).
- */
+// anula una labor con motivo, no se borra, queda marcada en la bitacora
 const anularActividad = async (req, res) => {
     try {
         const actividadId = req.params.id;
@@ -103,8 +97,7 @@ const anularActividad = async (req, res) => {
             return res.status(400).json({ status: 'error', message: 'Indique el motivo de la anulación (entre 5 y 300 caracteres).' });
         }
 
-        // Solo el dueño de la parcela puede anular; una labor ya anulada no se vuelve a anular
-        // y los eventos del sistema (registro y ediciones de la parcela) no se anulan
+        // solo el dueño anula, lo ya anulado no se vuelve a anular y los eventos del sistema tampoco
         const r = await db.query(
             `UPDATE actividades_parcela a
              SET anulada = true, motivo_anulacion = $1, anulada_por = $2, fecha_anulacion = CURRENT_TIMESTAMP

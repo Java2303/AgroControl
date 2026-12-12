@@ -5,9 +5,9 @@ const authMiddlware = require('../middlewares/authMiddlware');
 const { permitirRoles } = require('../middlewares/authMiddlware');
 const { limitarIntentos } = require('../middlewares/rateLimit');
 
-// Matriz de permisos: emite el agrónomo (o el administrador) sobre sus parcelas
+// el certificado lo emite el agronomo o el admin
 router.post('/parcelas/:id/certificado', authMiddlware, permitirRoles('admin_ciat', 'agronomo'), certificadosController.emitirCertificado);
-// Verificación pública con el código; el límite frena intentos de adivinar códigos
+// cualquiera verifica con el codigo, el limite frena a los que intentan adivinar
 router.get('/certificados/:codigo', limitarIntentos({ ventanaMs: 60 * 1000, maximo: 30 }), certificadosController.verificarCertificado);
 
 module.exports = router;

@@ -1,14 +1,11 @@
 const db = require('../config/db');
 const { generarRecomendacionesReglas } = require('../services/motorReglas');
 
-/**
- * Devuelve las recomendaciones del motor de reglas determinista
- * a partir de la última lectura de cada lote de las parcelas del usuario.
- */
+// devuelve las recomendaciones del motor con la ultima lectura de cada lote
 const obtenerRecomendaciones = async (req, res) => {
   try {
     const usuario_id = req.usuario.id;
-    // El administrador del CIAT supervisa todas las parcelas (Cuadro 3.36); los demás roles ven solo las suyas
+    // el admin ve todas las parcelas, los demas solo las suyas
     const esAdmin = req.usuario.rol === 'admin_ciat';
 
     const query = `

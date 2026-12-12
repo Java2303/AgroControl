@@ -1,13 +1,7 @@
-// EMULADOR DEL SENSOR (solo para pruebas, mientras el sensor 7 en 1 no está conectado)
-//
-// Corre en el segundo núcleo del ESP32 y se comporta como el sensor: recibe el pedido Modbus por
-// el puerto Serial1, comprueba su CRC y responde con los registros pedidos, con el mismo mapa que el sensor real. Así se prueba todo el camino
-// (pedido, CRC, escalas, envío a la API) con el mismo código que leerá el sensor real.
-// Los valores no son mediciones: parten de un punto típico y cambian un poco en cada pedido.
-// Al conectar el sensor se pone MODO_EMULADOR = false y esta pestaña deja de usarse.
-//
-// Unión con el maestro por dentro del chip (no hacen falta cables): la salida TX de cada puerto
-// se conecta también a la entrada RX del otro, TX2 (17) -> RX1 y TX1 (27) -> RX2.
+// EMULADOR: imita al sensor cuando no esta conectado (solo para pruebas)
+// corre en el otro nucleo del ESP32, recibe el pedido, revisa el CRC y responde igual que el sensor real
+// los valores no son mediciones, cambian un poquito en cada pedido
+// los puertos se unen por dentro del chip, no hacen falta cables
 
 #include <esp_rom_gpio.h>
 #include <soc/gpio_sig_map.h>
@@ -17,7 +11,7 @@
 const int TX_EMULADOR = 27;
 const int RX_EMULADOR = 26;
 
-// Mismo mapa de registros que el sensor real; el valor inicial es un punto típico y cambia un poco en cada pedido.
+// los mismos registros que el sensor real
 struct RegistroEmulado { uint16_t direccion; int valor, minimo, maximo, paso; };
 RegistroEmulado registrosEmulados[] = {
   { 0x0006, 640, 550, 720, 5 },     // pH x 100
@@ -45,7 +39,7 @@ void iniciarEmulador() {
   xTaskCreatePinnedToCore(tareaEmulador, "emulador", 4096, nullptr, 1, nullptr, 0);
 }
 
-// Posición del registro en la tabla, o -1 si el sensor no lo tiene
+// busca el registro en la tabla, -1 si no existe
 int buscarRegistro(uint16_t direccion) {
   for (int i = 0; i < TOTAL_EMULADOS; i++) if (registrosEmulados[i].direccion == direccion) return i;
   return -1;
@@ -59,7 +53,7 @@ void responderPedido(const uint8_t* pedido) {
   for (int i = 0; existe && i < cantidad; i++) existe = buscarRegistro(desde + i) >= 0;
 
   respuesta[0] = DIRECCION_SENSOR;
-  if (!existe) {                                     // igual que el sensor: error 2, "dirección no válida"
+  if (!existe) {                                     // si no existe responde error, igual que el sensor real
     respuesta[1] = LEER_REGISTROS | 0x80;
     respuesta[2] = 0x02;
     uint16_t crc = calcularCrc(respuesta, 3);

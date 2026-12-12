@@ -4,7 +4,7 @@ const actividadesController = require('../controllers/actividadesController');
 const authMiddlware = require('../middlewares/authMiddlware');
 const { permitirRoles } = require('../middlewares/authMiddlware');
 
-// Matriz de permisos (Cuadro 3.36): el agrónomo registra y anula labores; el dueño de la parcela las consulta
+// el agronomo registra y anula labores, el dueño de la parcela las ve
 const registraLabores = permitirRoles('admin_ciat', 'agronomo');
 
 router.get('/parcelas/:id/actividades', authMiddlware, actividadesController.listarActividades);

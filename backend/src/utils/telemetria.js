@@ -1,11 +1,7 @@
-/**
- * Validación del paquete que envía el nodo ESP32 a POST /api/telemetria (Cuadro 3.30 de la tesis)
- * y utilidades de la clave del dispositivo.
- */
+// lo que envía el ESP32 a POST /api/telemetria
 const crypto = require('crypto');
 
-// Rangos físicos posibles (RN-15) según la hoja de datos del sensor 7 en 1 RS485.
-// Una lectura fuera de rango indica un sensor dañado o mal cableado y no se persiste.
+// son los rangos que puede llegar el sensor (RN-15)
 const RANGOS = {
     humedad: { min: 0, max: 100, columna: 'humedad_suelo', nombre: 'La humedad' },
     temperatura: { min: -40, max: 80, columna: 'temperatura_suelo', nombre: 'La temperatura' },
@@ -16,11 +12,11 @@ const RANGOS = {
     potasio: { min: 0, max: 1999, columna: 'potasio', nombre: 'El potasio' },
 };
 
-// Tolerancia del reloj del nodo: el ESP32 no tiene reloj propio y lo sincroniza por NTP
+// cuanto se acepta que la hora del nodo este adelantada o atrasada
 const ADELANTO_MAX_MS = 5 * 60 * 1000;
 const ANTIGUEDAD_MAX_MS = 24 * 60 * 60 * 1000;
 
-/** «aa:bb:cc:dd:ee:ff» o «AA-BB-…» → «AA:BB:CC:DD:EE:FF»; null si no es una MAC. */
+//Pone la MAC siempre en el mismo formato
 const normalizarMac = (valor) => {
     if (typeof valor !== 'string') return null;
     const mac = valor.trim().toUpperCase().replace(/-/g, ':');
@@ -29,17 +25,12 @@ const normalizarMac = (valor) => {
 
 const generarToken = () => crypto.randomBytes(24).toString('base64url');
 const hashToken = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');
-
-/** Compara la clave recibida con el hash guardado sin filtrar información por tiempo de respuesta. */
 const tokenValido = (token, hashGuardado) => {
     if (typeof token !== 'string' || !token || typeof hashGuardado !== 'string' || hashGuardado.length !== 64) return false;
     return crypto.timingSafeEqual(Buffer.from(hashToken(token), 'hex'), Buffer.from(hashGuardado, 'hex'));
 };
 
-/**
- * Devuelve { errores, datos }. datos = { mac, fecha (Date), valores: { columna: número } }.
- * Si el nodo no envía la hora, o la envía fuera de tolerancia, se usa la hora del servidor.
- */
+//ve si hay errores en ca paso de envio de la telemetria
 const validarTelemetria = (body, ahora = Date.now()) => {
     const errores = [];
     const b = body && typeof body === 'object' ? body : {};
@@ -59,17 +50,12 @@ const validarTelemetria = (body, ahora = Date.now()) => {
     }
 
     let fecha = new Date(ahora);
-    // "fecha" desde el firmware actual; "timestamp" lo enviaban los nodos con el firmware anterior
     const fechaNodo = b.fecha ?? b.timestamp;
     if (fechaNodo !== undefined && fechaNodo !== null && fechaNodo !== '') {
         const t = Date.parse(fechaNodo);
         if (Number.isFinite(t) && t <= ahora + ADELANTO_MAX_MS && t >= ahora - ANTIGUEDAD_MAX_MS) fecha = new Date(t);
     }
-
-    // El nodo declara si los valores vienen de su emulador; ausente se toma como medición real
     const emulada = b.emulado === true;
-
     return { errores, datos: errores.length ? null : { mac, fecha, valores, emulada } };
 };
-
 module.exports = { RANGOS, normalizarMac, generarToken, hashToken, tokenValido, validarTelemetria };

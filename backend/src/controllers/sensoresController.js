@@ -38,7 +38,7 @@ const sensoresController = {
   obtenerLecturas: async (req, res) => {
     try {
       const usuario_id = req.usuario.id;
-      // El administrador del CIAT supervisa todas las parcelas (Cuadro 3.36); los demás roles ven solo las suyas
+      // el admin ve todas las parcelas, los demas solo las suyas
       const esAdmin = req.usuario.rol === 'admin_ciat';
 
       const queryUltimas = `
@@ -143,7 +143,7 @@ const sensoresController = {
         });
       });
 
-      // Promedio de macronutrientes (N, P, K) de la última lectura de cada lote
+      // promedio de N, P y K con la ultima lectura de cada lote
       const promedio = (campo) => {
         const valores = resUltimas.rows
           .map(row => parseFloat(row[campo]))

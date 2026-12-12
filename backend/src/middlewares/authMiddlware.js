@@ -11,7 +11,7 @@ const verificarToken = (req, res, next) => {
     }
 
     try {
-        // Solo se aceptan tokens firmados con el secreto del servidor (HS256)
+        // solo acepta tokens firmados por el servidor
         const verificado = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
 
         if (!verificado || !verificado.id) {
@@ -27,10 +27,7 @@ const verificarToken = (req, res, next) => {
     }
 };
 
-/**
- * Restringe una ruta a los roles indicados (Cuadro 3.36 - Matriz de permisos por rol).
- * Debe usarse despues de verificarToken.
- */
+// deja pasar solo a los roles que pueden entrar a esa ruta
 const permitirRoles = (...roles) => (req, res, next) => {
     if (!req.usuario || !roles.includes(req.usuario.rol)) {
         return res.status(403).json({

@@ -1,7 +1,3 @@
-/**
- * Motor de reglas agronómicas determinista.
- * Evalúa la última lectura de cada parcela y devuelve hasta 3 recomendaciones priorizadas.
- */
 const { clasificarFosforo, clasificarPotasio } = require('./interpretacionCiat');
 
 const generarRecomendacionesReglas = (readings) => {
@@ -41,7 +37,7 @@ const generarRecomendacionesReglas = (readings) => {
     });
   }
 
-  // R-04: fósforo o potasio en nivel bajo según la tabla del CIAT (Cuadro 3.3)
+  // R-04: fósforo o potasio en nivel bajo
   const parcelasPKBajo = readings.filter(r =>
     (r.phosphorus != null && clasificarFosforo(r.phosphorus) === 'Bajo') ||
     (r.potassium != null && clasificarPotasio(r.potassium) === 'Bajo'));
@@ -61,7 +57,7 @@ const generarRecomendacionesReglas = (readings) => {
     });
   }
 
-  // Asegurar siempre 3 sugerencias para la interfaz
+  // sugerencias
   if (recommendations.length < 3) {
     recommendations.push({
       text: 'Rotación recomendada: Considere sembrar Sorgo o Girasol en la próxima campaña invernal para restaurar el suelo.',
@@ -79,5 +75,4 @@ const generarRecomendacionesReglas = (readings) => {
 
   return recommendations.slice(0, 3);
 };
-
 module.exports = { generarRecomendacionesReglas };

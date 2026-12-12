@@ -4,7 +4,7 @@ const usuariosController = require('../controllers/usuariosController');
 const authMiddlware = require('../middlewares/authMiddlware');
 const { permitirRoles } = require('../middlewares/authMiddlware');
 
-// Solo el administrador del CIAT gestiona cuentas y roles (UC-04)
+// solo el admin maneja cuentas y roles
 const soloAdmin = permitirRoles('admin_ciat');
 
 router.get('/usuarios', authMiddlware, soloAdmin, usuariosController.listarUsuarios);

@@ -3,11 +3,11 @@ const db = require('../config/db');
 const { diagnosticarLectura } = require('../services/interpretacionCiat');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-// Sin 0/O ni 1/I/L para que el código se pueda dictar y transcribir sin errores
+// sin 0/O ni 1/I/L para que no se confundan al dictar el codigo
 const ALFABETO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const CODIGO = /^AC-[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}$/;
 
-/** AC-XXXX-XXXX-XXXX: 12 caracteres aleatorios (~59 bits), imposible de adivinar por prueba y error. */
+// codigo AC-XXXX-XXXX-XXXX al azar, imposible de adivinar
 const generarCodigo = () => {
     const b = crypto.randomBytes(12);
     const c = Array.from(b, (x) => ALFABETO[x % ALFABETO.length]).join('');
@@ -21,11 +21,7 @@ const respuesta = (fila) => ({
     ...fila.detalle,
 });
 
-/**
- * POST /api/parcelas/:id/certificado — emite el certificado de suelo de un lote de una parcela propia
- * (loteId en el cuerpo; sin él, el primer lote) a partir de su última lectura (RF-18, RN-14).
- * Cada emisión queda registrada con su código.
- */
+// emite el certificado de un lote con su ultima lectura y lo guarda con su codigo
 const emitirCertificado = async (req, res) => {
     const parcelaId = req.params.id;
     const loteElegido = req.body && req.body.loteId ? String(req.body.loteId) : null;
@@ -74,7 +70,7 @@ const emitirCertificado = async (req, res) => {
             lote: { codigo: `L-${f.lote_id.slice(0, 8).toUpperCase()}`, nombre: f.nombre_lote, superficieHa: Number(f.superficie_ha) },
             rendimiento: f.rendimiento != null ? { cantidad: Number(f.rendimiento), unidad: f.rendimiento_unidad, fecha: f.fecha_cosecha } : null,
             lectura: { fecha: f.fecha_captura, ...lectura },
-            // RN-10: se declara el origen del dato; una lectura del simulador no se presenta como medición
+            // dice de donde viene el dato, una lectura simulada no se muestra como medicion
             origen: !f.nodo_real ? 'Lectura simulada (el lote no tiene un nodo IoT vinculado)'
                 : f.emulada ? `Nodo IoT ${f.dispositivo_mac} con valores emulados (sensor 7 en 1 no conectado)`
                 : `Nodo IoT ${f.dispositivo_mac}`,
@@ -98,7 +94,7 @@ const emitirCertificado = async (req, res) => {
                 );
                 fila = ins.rows[0];
             } catch (err) {
-                if (err.code !== '23505') throw err; // código repetido (improbable): se genera otro
+                if (err.code !== '23505') throw err; // si el codigo ya existe (casi imposible) se genera otro
             }
         }
         res.status(201).json({ status: 'success', message: 'Certificado emitido.', data: respuesta(fila) });
@@ -108,10 +104,7 @@ const emitirCertificado = async (req, res) => {
     }
 };
 
-/**
- * GET /api/certificados/:codigo — verificación pública: cualquiera con el código comprueba que el
- * certificado existe y ve su contenido original. No expone correos, geometría ni otras parcelas.
- */
+// cualquiera con el codigo verifica el certificado, no muestra correos ni datos de otras parcelas
 const verificarCertificado = async (req, res) => {
     const codigo = String(req.params.codigo || '').trim().toUpperCase();
     if (!CODIGO.test(codigo)) {

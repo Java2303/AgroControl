@@ -1,10 +1,4 @@
-/**
- * Nivel de interpretación del motor de reglas (sección 3.3.3): clasifica pH, fósforo y potasio
- * con la tabla del laboratorio de suelos del CIAT (Cuadros 3.2 y 3.3) y arma el diagnóstico
- * de una lectura para el certificado de suelo. Funciones puras, sin acceso a la base de datos.
- */
-
-// Cuadro 3.2: reacción del suelo según el pH (límite superior de cada clase; el sensor entrega un decimal)
+// rangos del pH
 const CLASES_PH = [
     { hasta: 4.5, clase: 'Muy fuertemente ácido', abierto: true },
     { hasta: 5.2, clase: 'Fuertemente ácido' },
@@ -15,7 +9,7 @@ const CLASES_PH = [
     { hasta: 8.0, clase: 'Moderadamente alcalino' },
 ];
 
-// K: el laboratorio lo expresa en cmolc/kg y el sensor en mg/kg (1 cmolc/kg de K = 391 mg/kg)
+// transforma el potasio (1 cmolc/kg de K = 391 mg/kg)
 const MG_POR_CMOLC_K = 391;
 
 const clasificarPh = (ph) => {
@@ -26,16 +20,15 @@ const clasificarPh = (ph) => {
     return 'Fuertemente alcalino';
 };
 
-// Cuadro 3.3: P en mg/kg (bajo < 6, medio 6 – 15, alto > 15)
+// rangos del fosforo
 const clasificarFosforo = (p) => (Number(p) < 6 ? 'Bajo' : Number(p) <= 15 ? 'Medio' : 'Alto');
 
-// Cuadro 3.3: K en cmolc/kg (bajo < 0,21, medio 0,21 – 0,65, alto > 0,65)
+// rangos del potasio
 const clasificarPotasio = (kMgKg) => {
     const cmolc = Number(kMgKg) / MG_POR_CMOLC_K;
     return cmolc < 0.21 ? 'Bajo' : cmolc <= 0.65 ? 'Medio' : 'Alto';
 };
 
-// Cuadro 3.26: umbrales operativos del semáforo
 const UMBRALES = {
     humedad: { optimo: [40, 70], alerta: [30, 80] },
     temperatura: { optimo: [18, 28], alerta: [12, 35] },
@@ -50,10 +43,7 @@ const estadoOperativo = (variable, valor) => {
     return 'optimo';
 };
 
-/**
- * lectura: { humedad, temperatura, conductividad, ph, nitrogeno, fosforo, potasio } (valores del sensor)
- * Devuelve la categoría global, el diagnóstico y las recomendaciones de la base de reglas (Cuadro 3.27).
- */
+// toma la lectura y devuelve la categoria, el diagnostico y las recomendaciones
 const diagnosticarLectura = (lectura) => {
     const l = Object.fromEntries(Object.entries(lectura).map(([k, v]) => [k, Number(v)]));
     const estados = Object.fromEntries(Object.keys(UMBRALES).map((k) => [k, estadoOperativo(k, l[k])]));

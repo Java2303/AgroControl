@@ -3,11 +3,7 @@ const { normalizarMac, generarToken, hashToken, tokenValido, validarTelemetria }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/**
- * POST /api/telemetria — ingesta desde el nodo ESP32 (RF-10, RF-11, RN-15).
- * El nodo se autentica con la clave que recibió al vincularse (cabecera X-Dispositivo-Token);
- * la MAC del cuerpo identifica el lote.
- */
+// recibe la lectura del ESP32, el nodo se identifica con su clave y la MAC dice de que lote es
 const recibirTelemetria = async (req, res) => {
     const { errores, datos } = validarTelemetria(req.body);
     if (errores.length > 0) {
@@ -20,7 +16,7 @@ const recibirTelemetria = async (req, res) => {
              WHERE l.dispositivo_mac = $1 AND p.activa`,
             [datos.mac]
         );
-        // Mismo mensaje para MAC desconocida y clave incorrecta: no revela qué MAC están registradas
+        // mismo mensaje si la MAC no existe o la clave esta mal, asi no se sabe que MAC hay registradas
         if (r.rows.length === 0 || !tokenValido(req.get('x-dispositivo-token'), r.rows[0].clave_dispositivo_hash)) {
             return res.status(401).json({ status: 'error', message: 'Dispositivo no registrado o clave inválida.' });
         }
@@ -39,12 +35,8 @@ const recibirTelemetria = async (req, res) => {
     }
 };
 
-/**
- * POST /api/parcelas/:id/dispositivo — vincula un ESP32 (por su MAC) a un lote de una parcela propia.
- * El cuerpo indica el lote (loteId); sin él se usa el primero de la parcela.
- * Devuelve la clave del dispositivo una sola vez: en la base solo queda su hash.
- * Las lecturas simuladas del lote se descartan para que el historial contenga solo datos reales.
- */
+// vincula el ESP32 a un lote y devuelve la clave una sola vez (en la base solo queda el hash)
+// al vincular se borran las lecturas simuladas para que queden solo las reales
 const vincularDispositivo = async (req, res) => {
     const parcelaId = req.params.id;
     const mac = normalizarMac(req.body && req.body.mac);
@@ -70,13 +62,13 @@ const vincularDispositivo = async (req, res) => {
             return res.status(404).json({ status: 'error', message: 'Parcela no encontrada, sin permisos o sin lote de monitoreo.' });
         }
         const { lote_id: loteId, clave_dispositivo_hash: hashPrevio } = lote.rows[0];
-        // Una MAC ficticia del simulador no debe impedir registrar un dispositivo real con esa MAC
+        // si el simulador uso esa MAC de mentira se la libera para el sensor real
         await client.query(
             'UPDATE lotes SET dispositivo_mac = NULL WHERE dispositivo_mac = $1 AND clave_dispositivo_hash IS NULL AND lote_id <> $2',
             [mac, loteId]
         );
         if (!hashPrevio) {
-            // Las lecturas que respaldan un certificado emitido se conservan
+            // las lecturas que estan en un certificado no se borran
             await client.query('DELETE FROM lecturas_suelo WHERE lote_id = $1 AND lectura_id NOT IN (SELECT lectura_id FROM reportes)', [loteId]);
         }
         const token = generarToken();
@@ -102,10 +94,7 @@ const vincularDispositivo = async (req, res) => {
     }
 };
 
-/**
- * DELETE /api/parcelas/:id/dispositivo?loteId= — desvincula el nodo del lote (sin loteId, de todos los lotes);
- * el lote vuelve al simulador y conserva sus lecturas.
- */
+// desvincula el nodo del lote, el lote vuelve al simulador y no pierde sus lecturas
 const desvincularDispositivo = async (req, res) => {
     const parcelaId = req.params.id;
     const loteElegido = req.query.loteId ? String(req.query.loteId) : null;

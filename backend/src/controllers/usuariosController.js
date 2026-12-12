@@ -8,7 +8,7 @@ const CAMPOS = `
     fecha_registro AS "fechaRegistro",
     (SELECT COUNT(*)::int FROM parcelas p WHERE p.usuario_id = usuarios.usuario_id AND p.activa) AS parcelas`;
 
-/** GET /api/usuarios — cuentas registradas, para el administrador del CIAT (UC-04). */
+// lista las cuentas, solo para el admin
 const listarUsuarios = async (req, res) => {
     try {
         const r = await db.query(`SELECT ${CAMPOS} FROM usuarios ORDER BY nombre_completo`);
@@ -19,12 +19,8 @@ const listarUsuarios = async (req, res) => {
     }
 };
 
-/**
- * PATCH /api/usuarios/:id — cambia el rol de una cuenta o la activa/desactiva (UC-04).
- * Una cuenta desactivada no puede iniciar sesión; sus parcelas y bitácora se conservan.
- * shortcut: una sesión ya abierta conserva su rol hasta que vence el token (8 h); si hiciera
- * falta aplicarlo al instante, el middleware tendría que consultar la cuenta en cada petición.
- */
+// el admin cambia el rol o activa/desactiva una cuenta, desactivada no puede iniciar sesion
+// ojo: si ya tenia la sesion abierta sigue entrando hasta que vence el token (8 h)
 const actualizarUsuario = async (req, res) => {
     const id = req.params.id;
     if (!UUID.test(id)) {

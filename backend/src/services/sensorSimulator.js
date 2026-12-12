@@ -2,19 +2,19 @@ const db = require('../config/db');
 
 const simulateSensors = async () => {
     try {
-        // Parcelas registradas sin lotes (p. ej. cargadas a mano en la base)
+        // parcelas que no tienen lotes
         await db.query(
             `SELECT public.crear_lotes_de_parcela(parcela_id) FROM parcelas p
              WHERE activa AND NOT EXISTS (SELECT 1 FROM lotes l WHERE l.parcela_id = p.parcela_id)`
         );
-        // Los lotes con un nodo ESP32 vinculado reciben lecturas reales por POST /api/telemetria
+        // los lotes con ESP32 vinculado reciben lecturas reales, no se simulan
         const resLotes = await db.query(
             `SELECT l.lote_id, l.nombre_lote, p.nombre FROM lotes l JOIN parcelas p ON p.parcela_id = l.parcela_id
              WHERE p.activa AND l.clave_dispositivo_hash IS NULL`
         );
 
         for (const { lote_id: loteId, nombre_lote, nombre } of resLotes.rows) {
-          // Un error en un lote no debe detener la simulación de los demás
+          // si falla un lote los demas siguen
           try {
 
             const humedad = parseFloat((Math.random() * 30 + 45).toFixed(1)); // 45% - 75%
@@ -26,7 +26,7 @@ const simulateSensors = async () => {
             const ec = Math.floor(Math.random() * 500 + 300); // 300 - 800 uS/cm
 
             await db.query(
-                // Datos de demostración para los lotes sin nodo: quedan marcados para no pasar por mediciones
+                // datos de prueba para los lotes sin nodo, quedan marcados como emulados
                 `INSERT INTO lecturas_suelo (lote_id, nitrogeno, fosforo, potasio, ph, humedad_suelo, temperatura_suelo, conductividad_electrica, emulada)
                  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, true)`,
                 [loteId, nitrogeno, fosforo, potasio, ph, humedad, temperatura, ec]
@@ -36,7 +36,7 @@ const simulateSensors = async () => {
           }
         }
 
-        // Conserva solo las últimas 50 lecturas de cada lote
+        // deja solo las ultimas 50 lecturas de cada lote
         await db.query(`
             DELETE FROM lecturas_suelo 
             WHERE lectura_id NOT IN (
